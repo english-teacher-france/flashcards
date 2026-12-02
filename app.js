@@ -3,8 +3,125 @@
    ====================================================== */
 const MANUAL_GITHUB_USER = '';
 const MANUAL_GITHUB_REPO = '';
-const MANUAL_GITHUB_BRANCH = ''; // vide = branche par défaut détectée
+const MANUAL_GITHUB_BRANCH = ''; // empty = detected default branch
 const DECKS_ROOT = 'decks';
+
+/* ======================================================
+   I18N (EN / FR)
+   ====================================================== */
+const TRANSLATIONS = {
+  en: {
+    themeToggleTitle: 'Toggle theme',
+    clearAll: 'Clear all',
+    decksLabel: 'GitHub repository decks (select one or more files / folders):',
+    treeFilterPlaceholder: 'Filter decks…',
+    expand: 'Expand',
+    expandTitle: 'Expand all',
+    collapse: 'Collapse',
+    collapseTitle: 'Collapse all',
+    uncheck: 'Uncheck',
+    uncheckTitle: 'Uncheck all',
+    searchingFiles: 'Searching for files...',
+    loadSelected: 'Load selection into text area',
+    csvInputLabel: 'Or paste your CSV / text list below:',
+    csvInputPlaceholder: 'Question 1 ; Answer 1\nQuestion 2 ; Answer 2\n"Question, with comma" ; "Answer on\ntwo lines"',
+    delimiterLabel: 'Delimiter: ',
+    delimAuto: 'Auto-detect',
+    delimSemicolon: 'Semicolon ( ; )',
+    delimSlash: 'Slash ( / )',
+    delimComma: 'Comma ( , )',
+    delimTab: 'Tab',
+    langLabel: 'Language: ',
+    start: 'Start',
+    changeList: 'Change list',
+    changeListTitle: 'Clear and change list',
+    cardCounter: (i, total) => `Card ${i} / ${total}`,
+    projectionBtn: '🖥️ Board',
+    projectionBtnTitle: 'Enlarge card for board projection',
+    shuffleBtn: '🔀 Shuffle',
+    shuffleBtnTitle: 'Shuffle card order',
+    prevBtn: '← Previous',
+    flipBtn: 'Flip (Space)',
+    nextBtn: 'Next →',
+    kbdHint: 'Navigation: <kbd>←</kbd> Previous | <kbd>→</kbd> Next | <kbd>↑</kbd> <kbd>↓</kbd> or <kbd>Space</kbd> Flip',
+    touchHint: 'Swipe ← → to navigate, ↑ ↓ to flip the card',
+    projectionOn: 'Board mode enabled 🖥️',
+    projectionOff: 'Board mode disabled',
+    noRepoDetected: '(Detection active on GitHub Pages — or set MANUAL_GITHUB_USER / REPO in the script)',
+    noCsvFound: '(No .csv files found in /decks)',
+    repoLoadError: '(Unable to load repository files)',
+    noDeckMatches: 'No deck matches the filter.',
+    noDeckSelected: 'No deck selected.',
+    decksSelected: (n) => `${n} deck${n > 1 ? 's' : ''} selected.`,
+    loading: 'Loading...',
+    decksLoadedToast: (n) => `${n} deck${n > 1 ? 's' : ''} loaded ✓`,
+    downloadError: (msg) => 'Error downloading: ' + msg,
+    confirmClear: 'Do you want to clear the current content?',
+    shuffledToast: 'Cards shuffled! 🔀',
+    alertNoData: 'Please paste data or select a file.',
+    alertNoValidCards: 'No valid cards found. Please check that your delimiter matches.'
+  },
+  fr: {
+    themeToggleTitle: 'Basculer le thème',
+    clearAll: 'Tout effacer',
+    decksLabel: 'Decks du dépôt GitHub (cochez un ou plusieurs fichiers / dossiers) :',
+    treeFilterPlaceholder: 'Filtrer les decks…',
+    expand: 'Déplier',
+    expandTitle: 'Tout déplier',
+    collapse: 'Replier',
+    collapseTitle: 'Tout replier',
+    uncheck: 'Décocher',
+    uncheckTitle: 'Tout décocher',
+    searchingFiles: 'Recherche des fichiers...',
+    loadSelected: 'Charger la sélection dans la zone de texte',
+    csvInputLabel: 'Ou collez votre liste CSV / texte ci-dessous :',
+    csvInputPlaceholder: 'Question 1 ; Réponse 1\nQuestion 2 ; Réponse 2\n"Question, avec virgule" ; "Réponse sur\ndeux lignes"',
+    delimiterLabel: 'Séparateur : ',
+    delimAuto: 'Détection automatique',
+    delimSemicolon: 'Point-virgule ( ; )',
+    delimSlash: 'Slash ( / )',
+    delimComma: 'Virgule ( , )',
+    delimTab: 'Tabulation',
+    langLabel: 'Langue : ',
+    start: 'Démarrer',
+    changeList: 'Changer de liste',
+    changeListTitle: 'Vider et changer de liste',
+    cardCounter: (i, total) => `Carte ${i} / ${total}`,
+    projectionBtn: '🖥️ Tableau',
+    projectionBtnTitle: 'Agrandir la carte pour projection sur tableau',
+    shuffleBtn: '🔀 Mélanger',
+    shuffleBtnTitle: "Mélanger l'ordre des cartes",
+    prevBtn: '← Précédent',
+    flipBtn: 'Retourner (Espace)',
+    nextBtn: 'Suivant →',
+    kbdHint: 'Navigation : <kbd>←</kbd> Précédente | <kbd>→</kbd> Suivante | <kbd>↑</kbd> <kbd>↓</kbd> ou <kbd>Espace</kbd> Retourner',
+    touchHint: 'Glissez ← → pour naviguer, ↑ ↓ pour retourner la carte',
+    projectionOn: 'Mode tableau activé 🖥️',
+    projectionOff: 'Mode tableau désactivé',
+    noRepoDetected: '(Détection active sur GitHub Pages — ou renseignez MANUAL_GITHUB_USER / REPO dans le script)',
+    noCsvFound: '(Aucun fichier .csv trouvé dans /decks)',
+    repoLoadError: '(Impossible de charger les fichiers du dépôt)',
+    noDeckMatches: 'Aucun deck ne correspond au filtre.',
+    noDeckSelected: 'Aucun deck sélectionné.',
+    decksSelected: (n) => `${n} deck${n > 1 ? 's' : ''} sélectionné${n > 1 ? 's' : ''}.`,
+    loading: 'Chargement en cours...',
+    decksLoadedToast: (n) => `${n} deck${n > 1 ? 's' : ''} chargé${n > 1 ? 's' : ''} ✓`,
+    downloadError: (msg) => 'Erreur lors du téléchargement de : ' + msg,
+    confirmClear: 'Voulez-vous effacer le contenu actuel ?',
+    shuffledToast: 'Cartes mélangées ! 🔀',
+    alertNoData: 'Veuillez coller des données ou sélectionner un fichier.',
+    alertNoValidCards: 'Aucune carte valide trouvée. Vérifiez que votre séparateur correspond bien.'
+  }
+};
+
+let currentLang = localStorage.getItem('fc_lang') || 'en';
+if (!TRANSLATIONS[currentLang]) currentLang = 'en';
+
+function t(key, ...args) {
+  const dict = TRANSLATIONS[currentLang] || TRANSLATIONS.en;
+  const val = dict[key];
+  return typeof val === 'function' ? val(...args) : val;
+}
 
 /* ======================================================
    ÉTAT
@@ -43,6 +160,7 @@ const counter = $('counter');
 const progressFill = $('progress-fill');
 const progressTrack = $('progress-track');
 const delimiterSelect = $('delimiter');
+const langSelect = $('lang-select');
 const toast = $('toast');
 const themeToggleBtn = $('theme-toggle');
 const themeIcon = $('theme-icon');
@@ -54,6 +172,58 @@ const expandAllBtn = $('expand-all-btn');
 const collapseAllBtn = $('collapse-all-btn');
 const uncheckAllBtn = $('uncheck-all-btn');
 const loadSelectedBtn = $('load-selected-btn');
+
+function applyLanguage(lang) {
+  currentLang = TRANSLATIONS[lang] ? lang : 'en';
+  localStorage.setItem('fc_lang', currentLang);
+  document.documentElement.lang = currentLang;
+  if (langSelect) langSelect.value = currentLang;
+
+  themeToggleBtn.title = t('themeToggleTitle');
+  clearInputBtn.textContent = t('clearAll');
+  $('decks-label').textContent = t('decksLabel');
+  treeFilter.placeholder = t('treeFilterPlaceholder');
+  expandAllBtn.textContent = t('expand');
+  expandAllBtn.title = t('expandTitle');
+  collapseAllBtn.textContent = t('collapse');
+  collapseAllBtn.title = t('collapseTitle');
+  uncheckAllBtn.textContent = t('uncheck');
+  uncheckAllBtn.title = t('uncheckTitle');
+  loadSelectedBtn.textContent = t('loadSelected');
+  $('csv-input-label').textContent = t('csvInputLabel');
+  csvInput.placeholder = t('csvInputPlaceholder');
+  $('delimiter-label').textContent = t('delimiterLabel');
+  delimiterSelect.options[0].textContent = t('delimAuto');
+  delimiterSelect.options[1].textContent = t('delimSemicolon');
+  delimiterSelect.options[2].textContent = t('delimSlash');
+  delimiterSelect.options[3].textContent = t('delimComma');
+  delimiterSelect.options[4].textContent = t('delimTab');
+  $('lang-label').textContent = t('langLabel');
+  startBtn.textContent = t('start');
+  editBtn.textContent = t('changeList');
+  editBtn.title = t('changeListTitle');
+  projectionBtn.textContent = t('projectionBtn');
+  projectionBtn.title = t('projectionBtnTitle');
+  shuffleBtn.textContent = t('shuffleBtn');
+  shuffleBtn.title = t('shuffleBtnTitle');
+  prevBtn.textContent = t('prevBtn');
+  flipBtn.textContent = t('flipBtn');
+  nextBtn.textContent = t('nextBtn');
+  $('kbd-hint').innerHTML = t('kbdHint');
+  $('touch-hint').textContent = t('touchHint');
+
+  if (treeRoot) {
+    refreshCheckStates();
+  }
+  if (cards.length > 0) {
+    counter.innerText = t('cardCounter', currentIndex + 1, cards.length);
+  } else {
+    counter.innerText = t('cardCounter', 0, 0);
+  }
+}
+
+langSelect.addEventListener('change', (e) => applyLanguage(e.target.value));
+applyLanguage(currentLang);
 
 /* ======================================================
    THÈME
@@ -85,7 +255,7 @@ function toggleProjectionMode() {
   const active = document.body.classList.toggle('projection-mode');
   projectionBtn.classList.toggle('active', active);
   projectionBtn.setAttribute('aria-pressed', active ? 'true' : 'false');
-  showToast(active ? 'Mode tableau activé 🖥️' : 'Mode tableau désactivé');
+  showToast(active ? t('projectionOn') : t('projectionOff'));
 }
 
 projectionBtn.addEventListener('click', toggleProjectionMode);
@@ -104,7 +274,7 @@ function showToast(message) {
 /* ======================================================
    UTILITAIRES
    ====================================================== */
-const collator = new Intl.Collator('fr', { numeric: true, sensitivity: 'base' });
+const collator = new Intl.Collator(currentLang, { numeric: true, sensitivity: 'base' });
 
 function encodePath(path) {
   return path.split('/').map(encodeURIComponent).join('/');
@@ -172,7 +342,7 @@ function setTreeMessage(msg) {
 async function loadGitHubDecks() {
   const detected = detectRepo();
   if (!detected) {
-    setTreeMessage('(Détection active sur GitHub Pages — ou renseignez MANUAL_GITHUB_USER / REPO dans le script)');
+    setTreeMessage(t('noRepoDetected'));
     return;
   }
 
@@ -203,7 +373,7 @@ async function loadGitHubDecks() {
       .map(n => n.path);
 
     if (csvPaths.length === 0) {
-      setTreeMessage('(Aucun fichier .csv trouvé dans /decks)');
+      setTreeMessage(t('noCsvFound'));
       return;
     }
 
@@ -211,7 +381,7 @@ async function loadGitHubDecks() {
     renderTree();
   } catch (err) {
     console.error(err);
-    setTreeMessage('(Impossible de charger les fichiers du dépôt)');
+    setTreeMessage(t('repoLoadError'));
   }
 }
 
@@ -256,7 +426,7 @@ function renderTree() {
   renderChildren(treeRoot, rootUl, query, openState, 0);
 
   if (!rootUl.children.length) {
-    setTreeMessage('Aucun deck ne correspond au filtre.');
+    setTreeMessage(t('noDeckMatches'));
     treeFilter.disabled = false;
     expandAllBtn.disabled = collapseAllBtn.disabled = false;
     return;
@@ -398,8 +568,8 @@ function refreshCheckStates() {
 
   const n = checkedFiles.size;
   treeSummary.textContent = n === 0
-    ? 'Aucun deck sélectionné.'
-    : `${n} deck${n > 1 ? 's' : ''} sélectionné${n > 1 ? 's' : ''}.`;
+    ? t('noDeckSelected')
+    : t('decksSelected', n);
   loadSelectedBtn.disabled = n === 0;
 }
 
@@ -431,7 +601,7 @@ loadSelectedBtn.addEventListener('click', async () => {
 
   const paths = [...checkedFiles].sort(collator.compare);
   loadSelectedBtn.disabled = true;
-  csvInput.value = 'Chargement en cours...';
+  csvInput.value = t('loading');
 
   try {
     const texts = await Promise.all(paths.map(async (p) => {
@@ -444,9 +614,9 @@ loadSelectedBtn.addEventListener('click', async () => {
     }));
 
     csvInput.value = texts.filter(Boolean).join('\n');
-    showToast(`${paths.length} deck${paths.length > 1 ? 's' : ''} chargé${paths.length > 1 ? 's' : ''} ✓`);
+    showToast(t('decksLoadedToast', paths.length));
   } catch (e) {
-    alert('Erreur lors du téléchargement de : ' + e.message);
+    alert(t('downloadError', e.message));
     csvInput.value = '';
   } finally {
     loadSelectedBtn.disabled = checkedFiles.size === 0;
@@ -561,7 +731,7 @@ function parseCSV(text, delim) {
    CARTES
    ====================================================== */
 clearInputBtn.addEventListener('click', () => {
-  if (confirm('Voulez-vous effacer le contenu actuel ?')) {
+  if (confirm(t('confirmClear'))) {
     csvInput.value = '';
     checkedFiles.clear();
     if (treeRoot) refreshCheckStates();
@@ -581,12 +751,12 @@ function shuffleCurrentDeck() {
   shuffleArray(cards);
   currentIndex = 0;
   showCard();
-  showToast('Cartes mélangées ! 🔀');
+  showToast(t('shuffledToast'));
 }
 
 function startFromText() {
   const text = csvInput.value.trim();
-  if (!text) return alert('Veuillez coller des données ou sélectionner un fichier.');
+  if (!text) return alert(t('alertNoData'));
 
   const delim = detectDelimiter(text);
   const rows = parseCSV(text, delim);
@@ -600,7 +770,7 @@ function startFromText() {
   }
 
   if (cards.length === 0) {
-    return alert('Aucune carte valide trouvée. Vérifiez que votre séparateur correspond bien.');
+    return alert(t('alertNoValidCards'));
   }
 
   currentIndex = 0;
@@ -627,7 +797,7 @@ function showCard() {
   const card = cards[currentIndex];
   rectoText.innerText = card.front;
   versoText.innerText = card.back;
-  counter.innerText = `Carte ${currentIndex + 1} / ${cards.length}`;
+  counter.innerText = t('cardCounter', currentIndex + 1, cards.length);
 
   // Barre de progression
   const pct = cards.length > 0 ? ((currentIndex + 1) / cards.length) * 100 : 0;
