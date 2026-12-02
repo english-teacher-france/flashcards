@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr" data-theme="dark">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -9,72 +9,80 @@
 </head>
 <body>
 
-  <button id="theme-toggle" title="Basculer le thème">
+  <button id="theme-toggle" title="Toggle theme">
     <span id="theme-icon">☀️</span>
   </button>
 
-  <div id="toast">Cartes mélangées !</div>
+  <div id="toast">Cards shuffled!</div>
 
-  <!-- ÉCRAN CONFIGURATION -->
+  <!-- SETUP VIEW -->
   <div id="setup-view">
     <div class="setup-header">
       <h2>Flashcards</h2>
-      <button id="clear-input-btn" class="danger">Tout effacer</button>
+      <button id="clear-input-btn" class="danger">Clear all</button>
     </div>
 
-    <!-- Arbre des decks -->
+    <!-- Deck tree -->
     <div class="preset-box">
-      <label>Decks du dépôt GitHub (cochez un ou plusieurs fichiers / dossiers) :</label>
+      <label id="decks-label">GitHub repository decks (select one or more files / folders):</label>
 
       <div class="tree-toolbar">
-        <input type="search" id="tree-filter" placeholder="Filtrer les decks…">
-        <button id="expand-all-btn" class="secondary small" title="Tout déplier">Déplier</button>
-        <button id="collapse-all-btn" class="secondary small" title="Tout replier">Replier</button>
-        <button id="uncheck-all-btn" class="secondary small" title="Tout décocher">Décocher</button>
+        <input type="search" id="tree-filter" placeholder="Filter decks…">
+        <button id="expand-all-btn" class="secondary small" title="Expand all">Expand</button>
+        <button id="collapse-all-btn" class="secondary small" title="Collapse all">Collapse</button>
+        <button id="uncheck-all-btn" class="secondary small" title="Uncheck all">Uncheck</button>
       </div>
 
       <div id="deck-tree">
-        <div class="tree-message">Recherche des fichiers...</div>
+        <div class="tree-message">Searching for files...</div>
       </div>
 
       <div class="tree-summary" id="tree-summary"></div>
 
       <div>
-        <button id="load-selected-btn" class="secondary" disabled>Charger la sélection dans la zone de texte</button>
+        <button id="load-selected-btn" class="secondary" disabled>Load selection into text area</button>
       </div>
     </div>
 
     <div>
-      <label for="csv-input">Ou collez votre liste CSV / texte ci-dessous :</label>
-      <textarea id="csv-input" placeholder="Question 1 ; Réponse 1&#10;Question 2 ; Réponse 2&#10;"Question, avec virgule" ; "Réponse sur&#10;deux lignes""></textarea>
+      <label for="csv-input" id="csv-input-label">Or paste your CSV / text list below:</label>
+      <textarea id="csv-input" placeholder="Question 1 ; Answer 1&#10;Question 2 ; Answer 2&#10;&quot;Question, with comma&quot; ; &quot;Answer on&#10;two lines&quot;"></textarea>
     </div>
 
     <div class="controls-row">
       <div>
-        <label for="delimiter">Séparateur : </label>
+        <label for="delimiter" id="delimiter-label">Delimiter: </label>
         <select id="delimiter">
-          <option value="auto">Détection automatique</option>
-          <option value=";">Point-virgule ( ; )</option>
+          <option value="auto">Auto-detect</option>
+          <option value=";">Semicolon ( ; )</option>
           <option value="/">Slash ( / )</option>
-          <option value=",">Virgule ( , )</option>
-          <option value="\t">Tabulation</option>
+          <option value=",">Comma ( , )</option>
+          <option value="\t">Tab</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="lang-select" id="lang-label">Language: </label>
+        <select id="lang-select">
+          <option value="en">English</option>
+          <option value="fr">Français</option>
         </select>
       </div>
 
       <div style="margin-left: auto; display: flex; gap: 0.5rem;">
-        <button id="start-btn">Démarrer</button>
+        <button id="start-btn">Start</button>
       </div>
     </div>
   </div>
 
-  <!-- ÉCRAN FLASHCARDS -->
+  <!-- FLASHCARDS VIEW -->
   <div id="app-view">
     <div class="top-bar">
-      <button id="edit-btn" class="secondary" title="Vider et changer de liste">Changer de liste</button>
-      <span class="counter" id="counter" aria-live="polite">Carte 0 / 0</span>
+      <button id="edit-btn" class="secondary" title="Clear and change list">Change list</button>
+      <span class="counter" id="counter" aria-live="polite">Card 0 / 0</span>
       <div class="top-bar-right">
-        <button id="projection-btn" class="secondary" title="Agrandir la carte pour projection sur tableau" aria-pressed="false">🖥️ Tableau</button>
-        <button id="shuffle-btn" class="secondary" title="Mélanger l'ordre des cartes">🔀 Mélanger</button>
+        <button id="projection-btn" class="secondary" title="Enlarge card for board projection" aria-pressed="false">🖥️ Board</button>
+        <button id="shuffle-btn" class="secondary" title="Shuffle card order">🔀 Shuffle</button>
       </div>
     </div>
 
@@ -94,17 +102,17 @@
     </div>
 
     <div class="card-nav">
-      <button id="prev-btn" class="secondary nav-btn">← Précédent</button>
-      <button id="flip-btn" class="nav-btn">Retourner (Espace)</button>
-      <button id="next-btn" class="secondary nav-btn">Suivant →</button>
+      <button id="prev-btn" class="secondary nav-btn">← Previous</button>
+      <button id="flip-btn" class="nav-btn">Flip (Space)</button>
+      <button id="next-btn" class="secondary nav-btn">Next →</button>
     </div>
 
     <div class="help-hint">
-      <div class="kbd-hint">
-        Navigation : <kbd>←</kbd> Précédente | <kbd>→</kbd> Suivante | <kbd>↑</kbd> <kbd>↓</kbd> ou <kbd>Espace</kbd> Retourner
+      <div class="kbd-hint" id="kbd-hint">
+        Navigation: <kbd>←</kbd> Previous | <kbd>→</kbd> Next | <kbd>↑</kbd> <kbd>↓</kbd> or <kbd>Space</kbd> Flip
       </div>
-      <div class="touch-hint">
-        Glissez ← → pour naviguer, ↑ ↓ pour retourner la carte
+      <div class="touch-hint" id="touch-hint">
+        Swipe ← → to navigate, ↑ ↓ to flip the card
       </div>
     </div>
   </div>
