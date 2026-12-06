@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Flashcards</title>
   <link rel="stylesheet" href="styles.css">
-  <script src="app.js" defer></script>
+  <script type="module" src="main.js"></script>
 </head>
 <body>
 
@@ -45,7 +45,11 @@
     </div>
 
     <div>
-      <label for="csv-input" id="csv-input-label">Or paste your CSV / text list below:</label>
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
+        <label for="csv-input" id="csv-input-label" style="margin-bottom: 0;">Or paste your CSV / text list below:</label>
+        <button type="button" id="upload-file-btn" class="secondary small">📁 Open file</button>
+        <input type="file" id="csv-file-input" accept=".csv,.txt,text/csv,text/plain" hidden>
+      </div>
       <textarea id="csv-input" placeholder="Question 1 ; Answer 1&#10;Question 2 ; Answer 2&#10;&quot;Question, with comma&quot; ; &quot;Answer on&#10;two lines&quot;"></textarea>
     </div>
 
@@ -68,6 +72,11 @@
           <option value="fr">Français</option>
         </select>
       </div>
+
+      <label style="display: inline-flex; align-items: center; gap: 0.35rem; cursor: pointer;">
+        <input type="checkbox" id="shuffle-on-start" checked>
+        <span id="shuffle-on-start-label">Shuffle on start</span>
+      </label>
 
       <div style="margin-left: auto; display: flex; gap: 0.5rem;">
         <button id="start-btn">Start</button>
