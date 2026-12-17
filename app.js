@@ -13,6 +13,15 @@ const TRANSLATIONS = {
   en: {
     themeToggleTitle: 'Toggle theme',
     clearAll: 'Clear all',
+    cancel: 'Cancel',
+    confirm: 'Clear',
+    reverseMode: 'Answer → Question',
+    questionBadge: 'Question',
+    answerBadge: 'Answer',
+    shuffleOnStart: 'Shuffle on start',
+    uploadFile: '📁 Open file',
+    fileLoaded: (name) => `${name} loaded ✓`,
+    fileReadError: 'Unable to read that file.',
     decksLabel: 'GitHub repository decks (select one or more files / folders):',
     treeFilterPlaceholder: 'Filter decks…',
     expand: 'Expand',
@@ -43,10 +52,12 @@ const TRANSLATIONS = {
     prevBtn: '← Previous',
     flipBtn: 'Flip (Space)',
     nextBtn: 'Next →',
-    kbdHint: 'Navigation: <kbd>←</kbd> Previous | <kbd>→</kbd> Next | <kbd>↑</kbd> <kbd>↓</kbd> or <kbd>Space</kbd> Flip',
-    touchHint: 'Swipe ← → to navigate, ↑ ↓ to flip the card',
+    kbdHint: 'Navigation: <kbd>←</kbd> Previous | <kbd>→</kbd> Next | <kbd>↑</kbd> <kbd>↓</kbd> or <kbd>Space</kbd> Flip · <kbd>B</kbd>/<kbd>F</kbd> Board · <kbd>S</kbd> Shuffle · <kbd>Esc</kbd> Exit',
+    touchHint: 'Swipe ← → to navigate, ↑ ↓ to flip the card. Use B/F for Board, S to shuffle, Esc to exit.',
     projectionOn: 'Board mode enabled 🖥️',
     projectionOff: 'Board mode disabled',
+    fullscreenUnavailable: 'Fullscreen is unavailable in this browser.',
+    sharedDeckNotFound: 'The shared deck could not be found.',
     noRepoDetected: '(Detection active on GitHub Pages — or set MANUAL_GITHUB_USER / REPO in the script)',
     noCsvFound: '(No .csv files found in /decks)',
     repoLoadError: '(Unable to load repository files)',
@@ -59,11 +70,21 @@ const TRANSLATIONS = {
     confirmClear: 'Do you want to clear the current content?',
     shuffledToast: 'Cards shuffled! 🔀',
     alertNoData: 'Please paste data or select a file.',
-    alertNoValidCards: 'No valid cards found. Please check that your delimiter matches.'
+    alertNoValidCards: 'No valid cards found. Please check that your delimiter matches.',
+    clearConfirmMessage: 'Do you want to clear the current content?'
   },
   fr: {
     themeToggleTitle: 'Basculer le thème',
     clearAll: 'Tout effacer',
+    cancel: 'Annuler',
+    confirm: 'Effacer',
+    reverseMode: 'Réponse → Question',
+    questionBadge: 'Question',
+    answerBadge: 'Réponse',
+    shuffleOnStart: 'Mélanger au démarrage',
+    uploadFile: '📁 Ouvrir un fichier',
+    fileLoaded: (name) => `${name} chargé ✓`,
+    fileReadError: 'Impossible de lire ce fichier.',
     decksLabel: 'Decks du dépôt GitHub (cochez un ou plusieurs fichiers / dossiers) :',
     treeFilterPlaceholder: 'Filtrer les decks…',
     expand: 'Déplier',
@@ -94,10 +115,12 @@ const TRANSLATIONS = {
     prevBtn: '← Précédent',
     flipBtn: 'Retourner (Espace)',
     nextBtn: 'Suivant →',
-    kbdHint: 'Navigation : <kbd>←</kbd> Précédente | <kbd>→</kbd> Suivante | <kbd>↑</kbd> <kbd>↓</kbd> ou <kbd>Espace</kbd> Retourner',
-    touchHint: 'Glissez ← → pour naviguer, ↑ ↓ pour retourner la carte',
+    kbdHint: 'Navigation : <kbd>←</kbd> Précédente | <kbd>→</kbd> Suivante | <kbd>↑</kbd> <kbd>↓</kbd> ou <kbd>Espace</kbd> Retourner · <kbd>B</kbd>/<kbd>F</kbd> Tableau · <kbd>S</kbd> Mélanger · <kbd>Échap</kbd> Quitter',
+    touchHint: 'Glissez ← → pour naviguer, ↑ ↓ pour retourner. B/F : tableau, S : mélanger, Échap : quitter.',
     projectionOn: 'Mode tableau activé 🖥️',
     projectionOff: 'Mode tableau désactivé',
+    fullscreenUnavailable: 'Le plein écran n’est pas disponible dans ce navigateur.',
+    sharedDeckNotFound: 'Le deck partagé est introuvable.',
     noRepoDetected: '(Détection active sur GitHub Pages — ou renseignez MANUAL_GITHUB_USER / REPO dans le script)',
     noCsvFound: '(Aucun fichier .csv trouvé dans /decks)',
     repoLoadError: '(Impossible de charger les fichiers du dépôt)',
@@ -110,7 +133,8 @@ const TRANSLATIONS = {
     confirmClear: 'Voulez-vous effacer le contenu actuel ?',
     shuffledToast: 'Cartes mélangées ! 🔀',
     alertNoData: 'Veuillez coller des données ou sélectionner un fichier.',
-    alertNoValidCards: 'Aucune carte valide trouvée. Vérifiez que votre séparateur correspond bien.'
+    alertNoValidCards: 'Aucune carte valide trouvée. Vérifiez que votre séparateur correspond bien.',
+    clearConfirmMessage: 'Voulez-vous effacer le contenu actuel ?'
   }
 };
 
@@ -130,6 +154,9 @@ let cards = [];
 let currentIndex = 0;
 let isFlipped = false;
 let isNavigating = false;
+let reverseMode = false;
+let modalResolve = null;
+const shareParams = new URLSearchParams(window.location.search);
 
 // Arbre : racine { folders: Map, files: [] }
 let treeRoot = null;
@@ -164,6 +191,13 @@ const langSelect = $('lang-select');
 const toast = $('toast');
 const themeToggleBtn = $('theme-toggle');
 const themeIcon = $('theme-icon');
+const uploadFileBtn = $('upload-file-btn');
+const csvFileInput = $('csv-file-input');
+const shuffleOnStart = $('shuffle-on-start');
+const reverseModeToggle = $('reverse-mode-toggle');
+const reverseModeBtn = $('reverse-mode-btn');
+const confirmOverlay = $('confirm-overlay');
+const confirmMessage = $('confirm-message');
 
 const deckTreeEl = $('deck-tree');
 const treeFilter = $('tree-filter');
@@ -199,6 +233,16 @@ function applyLanguage(lang) {
   delimiterSelect.options[3].textContent = t('delimComma');
   delimiterSelect.options[4].textContent = t('delimTab');
   $('lang-label').textContent = t('langLabel');
+  $('shuffle-on-start-label').textContent = t('shuffleOnStart');
+  uploadFileBtn.textContent = t('uploadFile');
+  reverseModeToggle.textContent = t('reverseMode');
+  reverseModeBtn.textContent = t('reverseMode');
+  $('front-badge').textContent = reverseMode ? t('answerBadge') : t('questionBadge');
+  $('back-badge').textContent = reverseMode ? t('questionBadge') : t('answerBadge');
+  $('confirm-title').textContent = t('clearAll');
+  confirmMessage.textContent = t('clearConfirmMessage');
+  $('confirm-cancel').textContent = t('cancel');
+  $('confirm-accept').textContent = t('confirm');
   startBtn.textContent = t('start');
   editBtn.textContent = t('changeList');
   editBtn.title = t('changeListTitle');
@@ -251,14 +295,30 @@ initTheme();
 /* ======================================================
    MODE TABLEAU / PROJECTION
    ====================================================== */
-function toggleProjectionMode() {
-  const active = document.body.classList.toggle('projection-mode');
+async function setProjectionMode(active, requestFullscreen = true) {
+  document.body.classList.toggle('projection-mode', active);
   projectionBtn.classList.toggle('active', active);
-  projectionBtn.setAttribute('aria-pressed', active ? 'true' : 'false');
+  projectionBtn.setAttribute('aria-pressed', String(active));
+  if (active && requestFullscreen && document.documentElement.requestFullscreen && !document.fullscreenElement) {
+    try { await document.documentElement.requestFullscreen(); }
+    catch (error) { showToast(t('fullscreenUnavailable')); }
+  } else if (!active && document.fullscreenElement && document.exitFullscreen) {
+    try { await document.exitFullscreen(); } catch (error) { /* Browser may already be leaving fullscreen. */ }
+  }
   showToast(active ? t('projectionOn') : t('projectionOff'));
 }
 
+function toggleProjectionMode() {
+  return setProjectionMode(!document.body.classList.contains('projection-mode'));
+}
+
 projectionBtn.addEventListener('click', toggleProjectionMode);
+document.addEventListener('fullscreenchange', () => {
+  const active = Boolean(document.fullscreenElement);
+  document.body.classList.toggle('projection-mode', active);
+  projectionBtn.classList.toggle('active', active);
+  projectionBtn.setAttribute('aria-pressed', String(active));
+});
 
 /* ======================================================
    TOAST
@@ -379,6 +439,7 @@ async function loadGitHubDecks() {
 
     treeRoot = buildTree(csvPaths);
     renderTree();
+    await applySharedDeck();
   } catch (err) {
     console.error(err);
     setTreeMessage(t('repoLoadError'));
@@ -595,34 +656,52 @@ uncheckAllBtn.addEventListener('click', () => {
   refreshCheckStates();
 });
 
-// Charge tous les fichiers cochés et les fusionne dans la zone de texte
-loadSelectedBtn.addEventListener('click', async () => {
-  if (!ghInfo || checkedFiles.size === 0) return;
-
-  const paths = [...checkedFiles].sort(collator.compare);
+// Charge les fichiers cochés et réutilise le même chemin pour les URL partagées.
+async function loadCheckedDecks(paths = [...checkedFiles]) {
+  if (!ghInfo || paths.length === 0) return false;
   loadSelectedBtn.disabled = true;
   csvInput.value = t('loading');
-
   try {
     const texts = await Promise.all(paths.map(async (p) => {
       const url = `https://raw.githubusercontent.com/${ghInfo.user}/${ghInfo.repo}/${encodeURIComponent(ghInfo.branch)}/${encodePath(p)}`;
       const res = await fetch(url);
       if (!res.ok) throw new Error(p);
-      let t = await res.text();
-      if (t.charCodeAt(0) === 0xFEFF) t = t.slice(1);   // BOM
-      return t.replace(/\r\n?/g, '\n').trim();
+      let text = await res.text();
+      if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
+      return text.replace(/\r\n?/g, '\n').trim();
     }));
-
     csvInput.value = texts.filter(Boolean).join('\n');
     showToast(t('decksLoadedToast', paths.length));
+    return true;
   } catch (e) {
-    alert(t('downloadError', e.message));
+    showToast(t('downloadError', e.message));
     csvInput.value = '';
+    return false;
   } finally {
     loadSelectedBtn.disabled = checkedFiles.size === 0;
   }
-});
+}
 
+loadSelectedBtn.addEventListener('click', () => loadCheckedDecks());
+
+async function applySharedDeck() {
+  const requested = shareParams.get('deck');
+  if (!requested || !treeRoot) return;
+  let decoded;
+  try { decoded = decodeURIComponent(requested).replace(/^\/+/, ''); }
+  catch { decoded = requested.replace(/^\/+/, ''); }
+  const wanted = decoded.split(',').map(path => path.trim()).filter(Boolean);
+  const allPaths = collectFiles(treeRoot);
+  const matches = allPaths.filter(path => wanted.some(item => path === item || path.startsWith(item.replace(/\/$/, '') + '/')));
+  matches.forEach(path => checkedFiles.add(path));
+  if (!matches.length) {
+    showToast(t('sharedDeckNotFound'));
+    return;
+  }
+  refreshCheckStates();
+  const loaded = await loadCheckedDecks(matches);
+  if (loaded && (shareParams.get('autostart') === '1' || shareParams.get('board') === '1')) startFromText();
+}
 loadGitHubDecks();
 
 /* ======================================================
@@ -730,13 +809,39 @@ function parseCSV(text, delim) {
 /* ======================================================
    CARTES
    ====================================================== */
-clearInputBtn.addEventListener('click', () => {
-  if (confirm(t('confirmClear'))) {
+function askToClear() {
+  confirmOverlay.hidden = false;
+  $('confirm-cancel').focus();
+  return new Promise(resolve => { modalResolve = resolve; });
+}
+function resolveClear(answer) {
+  confirmOverlay.hidden = true;
+  if (modalResolve) { modalResolve(answer); modalResolve = null; }
+}
+$('confirm-cancel').addEventListener('click', () => resolveClear(false));
+$('confirm-accept').addEventListener('click', () => resolveClear(true));
+confirmOverlay.addEventListener('click', (event) => { if (event.target === confirmOverlay) resolveClear(false); });
+window.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && !confirmOverlay.hidden) { event.preventDefault(); event.stopImmediatePropagation(); resolveClear(false); }
+});
+clearInputBtn.addEventListener('click', async () => {
+  if (await askToClear()) {
     csvInput.value = '';
     checkedFiles.clear();
     if (treeRoot) refreshCheckStates();
     cards = [];
   }
+});
+
+uploadFileBtn.addEventListener('click', () => csvFileInput.click());
+csvFileInput.addEventListener('change', async () => {
+  const file = csvFileInput.files && csvFileInput.files[0];
+  if (!file) return;
+  try {
+    csvInput.value = (await file.text()).replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
+    showToast(t('fileLoaded', file.name));
+  } catch { showToast(t('fileReadError')); }
+  finally { csvFileInput.value = ''; }
 });
 
 function shuffleArray(array) {
@@ -756,7 +861,7 @@ function shuffleCurrentDeck() {
 
 function startFromText() {
   const text = csvInput.value.trim();
-  if (!text) return alert(t('alertNoData'));
+  if (!text) { showToast(t('alertNoData')); return; }
 
   const delim = detectDelimiter(text);
   const rows = parseCSV(text, delim);
@@ -770,13 +875,16 @@ function startFromText() {
   }
 
   if (cards.length === 0) {
-    return alert(t('alertNoValidCards'));
+    showToast(t('alertNoValidCards'));
+    return;
   }
 
   currentIndex = 0;
+  if (shuffleOnStart.checked || shareParams.get('shuffle') === '1') shuffleArray(cards);
   showCard();
   setupView.style.display = 'none';
   appView.style.display = 'flex';
+  if (shareParams.get('board') === '1') setProjectionMode(true);
 }
 
 function resetCardToFrontInstantly() {
@@ -795,8 +903,8 @@ function showCard() {
   resetCardToFrontInstantly();
 
   const card = cards[currentIndex];
-  rectoText.innerText = card.front;
-  versoText.innerText = card.back;
+  rectoText.innerText = reverseMode ? card.back : card.front;
+  versoText.innerText = reverseMode ? card.front : card.back;
   counter.innerText = t('cardCounter', currentIndex + 1, cards.length);
 
   // Barre de progression
@@ -861,10 +969,25 @@ function prevCard() {
   }
 }
 
+function setReverseMode(active) {
+  reverseMode = Boolean(active);
+  cardElement.classList.toggle('reverse-mode', reverseMode);
+  reverseModeToggle.setAttribute('aria-pressed', String(reverseMode));
+  reverseModeBtn.setAttribute('aria-pressed', String(reverseMode));
+  $('front-badge').textContent = reverseMode ? t('answerBadge') : t('questionBadge');
+  $('back-badge').textContent = reverseMode ? t('questionBadge') : t('answerBadge');
+  if (isFlipped) { isFlipped = false; cardElement.classList.remove('is-flipped'); }
+}
+reverseModeToggle.addEventListener('click', () => setReverseMode(!reverseMode));
+reverseModeBtn.addEventListener('click', () => setReverseMode(!reverseMode));
+setReverseMode(shareParams.get('reverse') === '1');
+shuffleOnStart.checked = shareParams.get('shuffle') === '0' ? false : shuffleOnStart.checked;
+
 startBtn.addEventListener('click', startFromText);
 shuffleBtn.addEventListener('click', shuffleCurrentDeck);
 
 editBtn.addEventListener('click', () => {
+  if (document.body.classList.contains('projection-mode')) setProjectionMode(false);
   appView.style.display = 'none';
   setupView.style.display = 'flex';
 });
@@ -938,8 +1061,15 @@ cardScene.addEventListener('click', () => {
    ====================================================== */
 window.addEventListener('keydown', (e) => {
   const tag = document.activeElement && document.activeElement.tagName;
-  if (tag === 'TEXTAREA' || tag === 'INPUT' || tag === 'SELECT') return;
+  if (tag === 'TEXTAREA' || tag === 'INPUT' || tag === 'SELECT' || document.activeElement?.isContentEditable) return;
+  if (e.key === 'Escape') {
+    if (document.body.classList.contains('projection-mode')) setProjectionMode(false);
+    else if (appView.style.display === 'flex') { appView.style.display = 'none'; setupView.style.display = 'flex'; }
+    return;
+  }
   if (appView.style.display !== 'flex') return;
+  if (e.key.toLowerCase() === 'b' || e.key.toLowerCase() === 'f') { e.preventDefault(); toggleProjectionMode(); return; }
+  if (e.key.toLowerCase() === 's') { e.preventDefault(); shuffleCurrentDeck(); return; }
 
   if (e.key === 'ArrowUp' || e.key === 'ArrowDown' || e.code === 'Space') {
     e.preventDefault();

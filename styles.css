@@ -570,3 +570,51 @@ kbd {
     transition: none;
   }
 }
+
+/* Improved import, readability, projection, and compact-screen controls */
+.check-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.check-control input { accent-color: var(--accent); width: 1rem; height: 1rem; }
+.card-face { overflow-y: auto; }
+.card-text { width: 100%; max-height: 100%; overflow-y: auto; overscroll-behavior: contain; padding: 0.25rem; }
+.card-back { border-top: 5px solid var(--accent); border-left: 5px solid var(--accent); }
+.face-badge { z-index: 1; background: color-mix(in srgb, var(--bg) 72%, transparent); color: var(--text); }
+#reverse-mode-btn { white-space: nowrap; }
+.modal-overlay[hidden] { display: none; }
+.modal-overlay {
+  position: fixed; inset: 0; z-index: 1200; display: grid; place-items: center;
+  padding: 1.25rem; background: rgba(2, 6, 23, 0.68); backdrop-filter: blur(5px);
+}
+.confirm-modal {
+  width: min(100%, 390px); padding: 1.5rem; border: 1px solid var(--border);
+  border-radius: 14px; background: var(--card-front); box-shadow: 0 20px 60px var(--shadow);
+}
+.confirm-modal h2 { margin-bottom: 0.6rem; font-size: 1.2rem; }
+.confirm-modal p { color: var(--text-muted); line-height: 1.5; }
+.modal-actions { display: flex; justify-content: flex-end; gap: 0.65rem; margin-top: 1.25rem; }
+.modal-actions .danger { background: var(--danger); color: #fff; border: 0; padding: 0.65rem 1rem; }
+.modal-actions .danger:hover { background: var(--danger-hover); }
+#confirm-cancel { padding: 0.65rem 1rem; }
+@media (max-width: 480px) {
+  body { padding: 4.5rem 1rem 1rem; }
+  #theme-toggle { top: 0.75rem; right: 0.75rem; }
+  #setup-view, #app-view { margin-top: 0.5rem; }
+  .setup-header { padding-right: 3.2rem; }
+  .controls-row { align-items: stretch; gap: 0.7rem; }
+  .controls-row > div { flex: 1 1 calc(50% - 0.4rem); min-width: 0; }
+  .controls-row > div select { width: 100%; margin-top: 0.25rem; }
+  .controls-row .check-control { flex: 1 1 100%; }
+  #reverse-mode-toggle { flex: 1 1 100%; }
+  .controls-row > div:last-child { flex: 1 1 100%; margin-left: 0 !important; justify-content: stretch !important; }
+  .controls-row > div:last-child button { width: 100%; }
+  .top-bar { grid-template-columns: auto 1fr; }
+  .top-bar-right { grid-column: 1 / -1; justify-self: stretch; flex-wrap: wrap; }
+  .top-bar-right button { flex: 1 1 auto; }
+  .counter { justify-self: end; }
+  .scene { height: min(52vh, 360px); }
+}
