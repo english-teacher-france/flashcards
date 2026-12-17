@@ -6,8 +6,6 @@
 
 ## English
 
-> This project is 100% AI/vibecoded.
-
 A lightweight flashcard app built for a simple classroom use case: projecting a list of randomly sorted flashcards onto a whiteboard. It intentionally avoids progression tracking or spaced repetition—for those features, [Anki](https://apps.ankiweb.net/) or [Quizlet](https://quizlet.com/) are recommended.
 
 ### Features
