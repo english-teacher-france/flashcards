@@ -237,8 +237,6 @@ function applyLanguage(lang) {
   uploadFileBtn.textContent = t('uploadFile');
   reverseModeToggle.textContent = t('reverseMode');
   reverseModeBtn.textContent = t('reverseMode');
-  $('front-badge').textContent = reverseMode ? t('answerBadge') : t('questionBadge');
-  $('back-badge').textContent = reverseMode ? t('questionBadge') : t('answerBadge');
   $('confirm-title').textContent = t('clearAll');
   confirmMessage.textContent = t('clearConfirmMessage');
   $('confirm-cancel').textContent = t('cancel');
@@ -972,11 +970,16 @@ function prevCard() {
 function setReverseMode(active) {
   reverseMode = Boolean(active);
   cardElement.classList.toggle('reverse-mode', reverseMode);
-  reverseModeToggle.setAttribute('aria-pressed', String(reverseMode));
-  reverseModeBtn.setAttribute('aria-pressed', String(reverseMode));
-  $('front-badge').textContent = reverseMode ? t('answerBadge') : t('questionBadge');
-  $('back-badge').textContent = reverseMode ? t('questionBadge') : t('answerBadge');
+  if (reverseModeToggle) {
+    reverseModeToggle.classList.toggle('active', reverseMode);
+    reverseModeToggle.setAttribute('aria-pressed', String(reverseMode));
+  }
+  if (reverseModeBtn) {
+    reverseModeBtn.classList.toggle('active', reverseMode);
+    reverseModeBtn.setAttribute('aria-pressed', String(reverseMode));
+  }
   if (isFlipped) { isFlipped = false; cardElement.classList.remove('is-flipped'); }
+  if (cards.length > 0) showCard();
 }
 reverseModeToggle.addEventListener('click', () => setReverseMode(!reverseMode));
 reverseModeBtn.addEventListener('click', () => setReverseMode(!reverseMode));

@@ -497,19 +497,6 @@ body.projection-mode .counter {
   white-space: pre-line;
 }
 
-.face-badge {
-  position: absolute;
-  top: 15px;
-  left: 15px;
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-  background: rgba(0, 0, 0, 0.15);
-  padding: 4px 10px;
-  border-radius: 4px;
-  color: var(--text-muted);
-}
-
 .card-nav {
   display: flex;
   gap: 1rem;
@@ -582,8 +569,6 @@ kbd {
 .check-control input { accent-color: var(--accent); width: 1rem; height: 1rem; }
 .card-face { overflow-y: auto; }
 .card-text { width: 100%; max-height: 100%; overflow-y: auto; overscroll-behavior: contain; padding: 0.25rem; }
-.card-back { border-top: 5px solid var(--accent); border-left: 5px solid var(--accent); }
-.face-badge { z-index: 1; background: color-mix(in srgb, var(--bg) 72%, transparent); color: var(--text); }
 #reverse-mode-btn { white-space: nowrap; }
 .modal-overlay[hidden] { display: none; }
 .modal-overlay {
