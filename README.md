@@ -19,8 +19,6 @@ A lightweight flashcard app built for a simple classroom use case: projecting a 
 
 ## Français
 
-> Ce projet est 100 % généré par IA (vibecoded).
-
 Une application de flashcards légère conçue pour un usage simple en classe : projeter une liste de cartes mélangées aléatoirement sur un tableau blanc. Elle n'inclut volontairement ni suivi de progression ni répétition espacée — pour ces besoins, [Anki](https://apps.ankiweb.net/) ou [Quizlet](https://quizlet.com/) sont recommandés.
 
 ### Fonctionnalités
